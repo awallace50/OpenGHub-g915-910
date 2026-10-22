@@ -63,6 +63,8 @@ export interface Capabilities {
   gKeys?: number;
   /** M1-M3 (0x8020): G-key bindings are kept per M-key. */
   mKeys?: boolean;
+  /** Lighting timers held by the RGB feature (0x8071) rather than an onboard profile. */
+  lightingTimers?: boolean;
 }
 
 export interface FirmwareInfo {
@@ -153,6 +155,8 @@ export interface Device {
   firmware?: FirmwareInfo[];
   wheel?: WheelInfo | null;
   protocolVersion: string;
+  /** Logitech's layout code from 0x4540 (1 = US), when the keyboard reports one. */
+  keyboardLayout?: number | null;
   demo: boolean;
   lastError: string | null;
 }
