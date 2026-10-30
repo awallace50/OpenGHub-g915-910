@@ -18,7 +18,7 @@
   import Icon, { type IconName } from "$lib/components/Icon.svelte";
   import { artworkIds } from "$lib/device-ui";
   import { artwork } from "$lib/stores/artwork.svelte";
-  import { controlSpots, type ControlSpot } from "$lib/zones";
+  import { controlSpotsFor, type ControlSpot } from "$lib/zones";
   import { configStore } from "$lib/stores/config.svelte";
   import { ui } from "$lib/stores/ui.svelte";
   import type { ApplicationCommands, Assignment, Device } from "$lib/types";
@@ -628,13 +628,14 @@
    */
   const spots = $derived.by<Record<string, ControlSpot>>(() => {
     if (!layoutView) {
+      const generic = controlSpotsFor(device.kind, artworkIds(device), device.capabilities.gKeys ?? 0);
       // The generic keyboard spots are the Fn+F-key controls; a model with its
       // own table (a G915's G-keys) takes those positions in order instead.
       if (modelControls && device.kind === "keyboard") {
-        const positions = Object.values(controlSpots(device.kind));
+        const positions = Object.values(controlSpotsFor(device.kind, artworkIds(device)));
         return Object.fromEntries(modelControls.slice(0, positions.length).map((c, i) => [c.id, positions[i]]));
       }
-      return controlSpots(device.kind, device.capabilities.gKeys ?? 0);
+      return generic;
     }
     const exact: Record<string, ControlSpot> = {};
     if (device.kind === "wheel") {
