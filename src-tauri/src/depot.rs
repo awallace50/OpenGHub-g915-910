@@ -992,6 +992,20 @@ pub fn builtin_defs() -> Vec<DeviceDef> {
             product_ids: vec![0xc359],
             zone_type_map: perkey_map(),
         },
+        // The LIGHTSPEED model has its own depots, one per physical layout
+        // (G HUB 2026.8): `0f9d5591-…` is ANSI (104 keys), `fa77a0ed-…` ISO
+        // (105 keys, e.g. Nordic). Both are plain; the device database entry
+        // naming them is in the encrypted part, hence this definition.
+        DeviceDef {
+            model_id: "g915_x_ls".into(),
+            display_name: "G915 X LIGHTSPEED".into(),
+            depot: "fa77a0ed-508c-4bdb-b295-ea7bde631ff9".into(),
+            slot_prefix: "g915-x-ls".into(),
+            kind: "keyboard".into(),
+            thumbnail: String::new(),
+            product_ids: vec![0x40b5],
+            zone_type_map: perkey_map(),
+        },
     ]
 }
 
@@ -1065,6 +1079,20 @@ fn fetch_thumbnail(depository: &Depository, uri: &str) -> Option<Vec<u8>> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn g915_x_lightspeed_has_its_own_plain_depot() {
+        let defs = builtin_defs();
+        let ls = defs.iter().find(|d| d.model_id == "g915_x_ls").expect("g915_x_ls built-in");
+        assert_eq!(ls.product_ids, vec![0x40b5]);
+        assert_eq!(ls.depot, "fa77a0ed-508c-4bdb-b295-ea7bde631ff9", "ISO layout depot (105 keys)");
+        assert_eq!(ls.kind, "keyboard");
+        // Only one definition may claim a product id, or artwork lookups pick either.
+        for pid in [0x40b5u16, 0xc359] {
+            assert_eq!(defs.iter().filter(|d| d.product_ids.contains(&pid)).count(), 1, "{pid:04x}");
+        }
+    }
+
     use super::*;
 
     #[test]

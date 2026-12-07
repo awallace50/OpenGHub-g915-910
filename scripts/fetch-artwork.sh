@@ -51,6 +51,7 @@ declare -A ART=(
   [c33e]="g915/g915-gallery-1.png"
   [c545]="g915-tkl/g915-tkl-gallery-1.png"
   [c359]="g915-x-wired/gallery/g915-x-mechanical-gaming-keyboard-carbon-gallery-1-us.png"
+  [40b5]="g915-x-wired/gallery/g915-x-mechanical-gaming-keyboard-carbon-gallery-1-us.png"
   [c339]="pro-mechanical-gaming-keyboard/pro-keyboard-gallery-1.png"
   [c343]="pro-x-tkl-gaming-keyboard/pro-x-tkl-black-gallery-1.png"
   [4097]="pro-x-60-gaming-keyboard/pro-x-60-black-gallery-1.png"

@@ -49,12 +49,20 @@ pub fn codes_for_usages(usages: &[u8]) -> Vec<u16> {
 }
 
 /// Keyboards whose G-keys are function keys: product id → how many, counted
-/// from F13. The G915 X reports G1–G9 as F13–F21 and has no `0x8010`.
-const FKEY_GKEYS: &[(u16, u8)] = &[(0xc359, 9)];
+/// from F13. The G915 X reports G1–G9 as F13–F21 and has no `0x8010`:
+/// wired (`c359`) and LIGHTSPEED (`40b5`, verified to type F13–F21 too).
+const FKEY_GKEYS: &[(u16, u8)] = &[(0xc359, 9), (0x40b5, 9)];
 
 /// The G-key count of a keyboard whose G-keys arrive as F13 onwards.
 pub fn fkey_gkey_count(product_id: u16) -> Option<u8> {
     FKEY_GKEYS.iter().find(|(pid, _)| *pid == product_id).map(|(_, n)| *n)
+}
+
+/// The same, for the first of a device's ids that is such a keyboard. Pass the
+/// model ids from `0x0003` as well as the address's product id: behind a
+/// receiver the product id is the dongle's.
+pub fn fkey_gkey_count_for(ids: impl IntoIterator<Item = u16>) -> Option<u8> {
+    ids.into_iter().find_map(fkey_gkey_count)
 }
 
 /// The evdev code of such a keyboard's G-key `n` (0-based).
@@ -249,9 +257,20 @@ mod tests {
     #[test]
     fn function_key_gkeys() {
         assert_eq!(fkey_gkey_count(0xc359), Some(9));
+        assert_eq!(fkey_gkey_count(0x40b5), Some(9), "the LIGHTSPEED G915 X types F13-F21 too");
         assert_eq!(fkey_gkey_count(0xc33e), None, "a G915 has 0x8010 instead");
         assert_eq!(fkey_gkey_code(0), keymap::KEY_F13);
         assert_eq!(fkey_gkey_code(8), keymap::KEY_F13 + 8, "G9 is F21");
+    }
+
+    #[test]
+    fn function_key_gkeys_behind_a_receiver() {
+        // Behind a receiver the snapshot's product id is the dongle's (c547);
+        // the keyboard's own ids come from 0x0003.
+        assert_eq!(fkey_gkey_count_for([0x40b5, 0xc547]), Some(9));
+        assert_eq!(fkey_gkey_count_for([0xc359, 0xc547]), Some(9));
+        assert_eq!(fkey_gkey_count_for([0xc547]), None);
+        assert_eq!(fkey_gkey_count_for([0xc33e]), None);
     }
 
     #[test]

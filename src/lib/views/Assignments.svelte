@@ -143,7 +143,7 @@
   const MODEL_CONTROLS: Record<number, Control[]> = {
     0xc095: G502X, 0x4099: G502X, 0xc098: G502X, 0xc097: G502X,
     0xc33e: G915, 0x407c: G915, 0xc33f: G915,
-    0xc359: G915X,
+    0xc359: G915X, 0x40b5: G915X,
     0xc32b: G910, 0xc335: G910,
   };
 
