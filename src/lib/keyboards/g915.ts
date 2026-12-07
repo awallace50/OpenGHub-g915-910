@@ -147,7 +147,7 @@ export const G915_SIZE = variant({ iso: true, x: false }).size;
 /** Product ids of keyboards the G915 map fits. */
 export const G915_IDS = [0xc33e, 0x407c, 0xb354];
 /** Product ids of the G915 X. */
-export const G915X_IDS = [0xc359];
+export const G915X_IDS = [0xc359, 0x40b5];
 
 /**
  * Layout codes from HID++ `0x4540` that are physically ISO. The rest — US (1)

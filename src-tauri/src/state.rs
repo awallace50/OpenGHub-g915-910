@@ -619,7 +619,10 @@ impl DeviceManager {
         // F13–F21): the evdev grab in `gamemode` swallows the bound ones and
         // reports them as G-key edges; unbound ones keep typing their F-key,
         // so the plan gets no F1..Fn fallback.
-        let fkeys = inner.snapshots.get(id).and_then(|s| crate::gamemode::fkey_gkey_count(s.product_id));
+        let fkeys = inner
+            .snapshots
+            .get(id)
+            .and_then(|s| crate::gamemode::fkey_gkey_count_for(s.model_ids.iter().copied().chain([s.product_id])));
         if let Some(count) = fkeys.filter(|_| !inner.gkey_index.contains_key(id)) {
             let plan = Plan::build(assignments, macros, 0);
             let bound = plan.actions.keys().filter(|b| **b < count).count();
